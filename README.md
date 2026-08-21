@@ -53,6 +53,7 @@ Each experiment has a runner that fills all GPUs and writes `results.csv`, `logs
 ```
 python scripts/exp1_strategies.py --gpus 0 1 2 3    # strategy comparison
 python scripts/exp2_warmup.py     --gpus 0 1 2 3    # warm-up sweep
+python scripts/exp3_curricula.py  --gpus 0 1 2 3    # per-round strategy schedules
 python scripts/exp4_readiness.py  --gpus 0 1 2 3    # readiness trajectories
 python scripts/exp5_branching.py  --gpus 0 1 2 3    # checkpoint branching
 ```
