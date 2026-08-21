@@ -1,0 +1,1405 @@
+Namespace(data='wm', num_samples_per_class=3, train_resizing='default', val_resizing='default', norm_mean=(0.485, 0.456, 0.406), norm_std=(0.229, 0.224, 0.225), auto_augment='rand-m10-n2-mstd2', arch='resnet34', width=2048, bottleneck_dim=512, no_pool=False, pretrained_backbone=None, finetune=False, trade_off_cls_strong=0.1, trade_off_self_training=1, eta=1, eta_prime=2, threshold=0.95, batch_size=32, lr=0.001, lr_scheduler='exp', lr_gamma=0.0002, lr_decay=0.75, wd=0.005, workers=4, epochs=100, iters_per_epoch=100, print_freq=100, seed=42, phase='train', split_seed=1, data_root='/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v2/data', log_root='/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v2/experiments_warmup/runs/forward/warmup0/split1', direction='forward', clue_budget=0, num_rounds=0, adapt_epochs=20, warmup_epochs=0, clue_softmax_t=1.0, sampling_strategy='clue', ldm='auto', ldm_delta=0.8, cbe='auto', cbe_conf_threshold=0.9, cbe_refresh='epoch', lamda_selection='herding', lamda_gamma=0.0, lamda_dist_matching='on', lamda_proto_mult=5, lamda_mmd_sigma=0.0, diana_k_feat=32, diana_conf_thred=0.95, diana_beta=0.5, diana_gmm_iters=20, diana_gmm_tol=0.1, diana_gmm_components=4, diana_score_norm='minmax', pdada_mix_lambda=0.1, pdada_knn_k=5, pdada_disc_steps=200, pdada_disc_lr=0.001, pdada_use_density='on', pdada_use_domainness='on', pdada_use_pdi='on', pdada_class_balanced='on', pdada_proto_conf_threshold=0.95, pdada_diversity='off', pdada_diversity_pool_mult=8, cbe_reliability_gate='off', cbe_rel_threshold=0.5, cbe_rel_min_samples=2, cbe_max_fill_ratio=0.0, labeled_loss_weighting='none', labeled_mixup='off', labeled_mixup_alpha=0.2, viz_can='off', score_terms='', score_balanced='off', score_diversity='none', score_knn_k=10, score_div_mult=10, log_readiness='off', readiness_eval_size=2000, readiness_force_r=-1.0, readiness_signal='a', round_strategies='', canda_w_domain=1.0, canda_w_unlearn=1.0, canda_diversity='kcenter', canda_pool_mult=8, las_k=10, las_m=10, las_prop_iter=1, las_prop_coef=1.0, paa='off', paa_conf_threshold=0.9, paa_k=10, paa_num_candidates=128)
+/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v2/ada_can/train.py:101: UserWarning: You have chosen to seed training. This will turn on the CUDNN deterministic setting, which can slow down your training considerably! You may see unexpected behavior when restarting from checkpoints.
+  warnings.warn('You have chosen to seed training. '
+
+labeled_train_transform:   MultipleApply(
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    RandAugment(n=2, ops=
+	AugmentOp(name=AutoContrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Equalize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Invert, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Rotate, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Posterize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Solarize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=SolarizeAdd, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Color, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Contrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Brightness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Sharpness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearX, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearY, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateXRel, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateYRel, p=0.5, m=5, mstd=1.0))
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+)
+unlabeled_train_transform: MultipleApply(
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    RandAugment(n=2, ops=
+	AugmentOp(name=AutoContrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Equalize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Invert, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Rotate, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Posterize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Solarize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=SolarizeAdd, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Color, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Contrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Brightness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Sharpness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearX, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearY, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateXRel, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateYRel, p=0.5, m=5, mstd=1.0))
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+)
+val_transform:             Compose(
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+
+============================================================
+DATASET SUMMARY
+============================================================
+  Number of classes:              9
+  Source samples:                 172950
+  Target — initial labeled:       27 (3 per class x 9 classes)
+  Target — val:                   27
+  Target — unlabeled pool:        7961
+  Target — test:                  7961
+  Total target samples:           8015
+
+  CLUE budget:                    0 total (0 rounds x 0 per round)
+  Max total labeled (end):        27 (27 initial + 0 CLUE)
+============================================================
+
+Epoch budget:  100 total
+  Warm-up:     0 epochs  (27 initial labeled samples)
+  CLUE rounds: none
+  Remaining:   100 epochs
+
+[Baseline mode] Running exact original CAN training loop
+Epoch: [0][  0/100]	Time 1.02 (1.02)	Data 0.0 (0.0)	Loss 12.48 (12.48)	Cls Loss 4.85 (4.85)	Self Training Loss 0.00 (0.00)	supconloss Loss 7.63 (7.63)	Cls Acc 14.8 (14.8)	Pseudo Label Acc 0.0 (0.0)	Pseudo Label Ratio 0.0 (0.0)
+
+  [Epoch 0 | Global 0 | warmup=OFF]
+  Pseudo label ratio:    29.62%
+  Pseudo label accuracy: 85.55%
+  Dynamic threshold:     [0.6500, 0.6500] mean=0.6500
+  Cls loss:              1.2066
+  Self-training loss:    0.4900
+  Supcon loss:           5.2786  
+  Total loss:            6.9751
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 92.593
+ * Acc@1 47.167 Acc@5 94.837
+Epoch: [1][  0/100]	Time 0.42 (0.42)	Data 0.3 (0.3)	Loss 6.99 (6.99)	Cls Loss 0.86 (0.86)	Self Training Loss 0.70 (0.70)	supconloss Loss 5.43 (5.43)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.0 (80.0)	Pseudo Label Ratio 46.9 (46.9)
+
+  [Epoch 1 | Global 1 | warmup=OFF]
+  Pseudo label ratio:    59.16%
+  Pseudo label accuracy: 84.20%
+  Dynamic threshold:     [0.6500, 0.6500] mean=0.6500
+  Cls loss:              0.5792
+  Self-training loss:    0.6363
+  Supcon loss:           4.8854  
+  Total loss:            6.1009
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 66.667 Acc@5 100.000
+ * Acc@1 65.695 Acc@5 97.978
+Epoch: [2][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 6.55 (6.55)	Cls Loss 0.78 (0.78)	Self Training Loss 0.52 (0.52)	supconloss Loss 5.25 (5.25)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 79.2 (79.2)	Pseudo Label Ratio 75.0 (75.0)
+
+  [Epoch 2 | Global 2 | warmup=OFF]
+  Pseudo label ratio:    67.91%
+  Pseudo label accuracy: 82.28%
+  Dynamic threshold:     [0.6500, 0.6500] mean=0.6500
+  Cls loss:              0.4902
+  Self-training loss:    0.5852
+  Supcon loss:           4.7254  
+  Total loss:            5.8008
+
+ * Acc@1 70.370 Acc@5 100.000
+ * Acc@1 68.685 Acc@5 97.638
+Epoch: [3][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.81 (4.81)	Cls Loss 0.19 (0.19)	Self Training Loss 0.48 (0.48)	supconloss Loss 4.14 (4.14)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 82.6 (82.6)	Pseudo Label Ratio 71.9 (71.9)
+
+  [Epoch 3 | Global 3 | warmup=OFF]
+  Pseudo label ratio:    75.50%
+  Pseudo label accuracy: 83.28%
+  Dynamic threshold:     [0.6500, 0.7719] mean=0.7013
+  Cls loss:              0.4515
+  Self-training loss:    0.5520
+  Supcon loss:           4.6186  
+  Total loss:            5.6221
+
+ * Acc@1 70.370 Acc@5 92.593
+ * Acc@1 68.258 Acc@5 94.322
+Epoch: [4][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 5.10 (5.10)	Cls Loss 0.32 (0.32)	Self Training Loss 0.40 (0.40)	supconloss Loss 4.37 (4.37)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 88.5 (88.5)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 4 | Global 4 | warmup=OFF]
+  Pseudo label ratio:    80.06%
+  Pseudo label accuracy: 81.97%
+  Dynamic threshold:     [0.6500, 0.7422] mean=0.6828
+  Cls loss:              0.4293
+  Self-training loss:    0.5325
+  Supcon loss:           4.5683  
+  Total loss:            5.5302
+
+ * Acc@1 66.667 Acc@5 100.000
+ * Acc@1 70.406 Acc@5 96.948
+Epoch: [5][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 5.42 (5.42)	Cls Loss 0.29 (0.29)	Self Training Loss 0.60 (0.60)	supconloss Loss 4.53 (4.53)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 92.9 (92.9)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 5 | Global 5 | warmup=OFF]
+  Pseudo label ratio:    82.50%
+  Pseudo label accuracy: 83.98%
+  Dynamic threshold:     [0.6884, 0.8313] mean=0.7727
+  Cls loss:              0.4277
+  Self-training loss:    0.4906
+  Supcon loss:           4.5240  
+  Total loss:            5.4422
+
+ * Acc@1 81.481 Acc@5 100.000
+ * Acc@1 68.961 Acc@5 95.227
+Epoch: [6][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 5.70 (5.70)	Cls Loss 0.30 (0.30)	Self Training Loss 0.62 (0.62)	supconloss Loss 4.78 (4.78)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 82.1 (82.1)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 6 | Global 6 | warmup=OFF]
+  Pseudo label ratio:    84.50%
+  Pseudo label accuracy: 79.40%
+  Dynamic threshold:     [0.7474, 0.9203] mean=0.8489
+  Cls loss:              0.3667
+  Self-training loss:    0.4234
+  Supcon loss:           4.2849  
+  Total loss:            5.0749
+
+ * Acc@1 77.778 Acc@5 96.296
+ * Acc@1 69.577 Acc@5 94.473
+Epoch: [7][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 5.25 (5.25)	Cls Loss 0.33 (0.33)	Self Training Loss 0.53 (0.53)	supconloss Loss 4.39 (4.39)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.2 (69.2)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 7 | Global 7 | warmup=OFF]
+  Pseudo label ratio:    86.88%
+  Pseudo label accuracy: 80.83%
+  Dynamic threshold:     [0.7583, 0.8906] mean=0.8413
+  Cls loss:              0.3620
+  Self-training loss:    0.4184
+  Supcon loss:           4.2620  
+  Total loss:            5.0424
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 73.169 Acc@5 97.123
+Epoch: [8][  0/100]	Time 0.42 (0.42)	Data 0.3 (0.3)	Loss 5.76 (5.76)	Cls Loss 0.56 (0.56)	Self Training Loss 0.66 (0.66)	supconloss Loss 4.54 (4.54)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 8 | Global 8 | warmup=OFF]
+  Pseudo label ratio:    88.22%
+  Pseudo label accuracy: 81.44%
+  Dynamic threshold:     [0.6500, 0.7719] mean=0.6947
+  Cls loss:              0.3577
+  Self-training loss:    0.3828
+  Supcon loss:           4.1363  
+  Total loss:            4.8768
+
+ * Acc@1 81.481 Acc@5 100.000
+ * Acc@1 69.828 Acc@5 96.294
+Epoch: [9][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.91 (4.91)	Cls Loss 0.44 (0.44)	Self Training Loss 0.37 (0.37)	supconloss Loss 4.10 (4.10)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 71.0 (71.0)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 9 | Global 9 | warmup=OFF]
+  Pseudo label ratio:    88.94%
+  Pseudo label accuracy: 81.62%
+  Dynamic threshold:     [0.7864, 0.8906] mean=0.8237
+  Cls loss:              0.3152
+  Self-training loss:    0.3556
+  Supcon loss:           4.0303  
+  Total loss:            4.7011
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 74.036 Acc@5 96.294
+Epoch: [10][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.91 (4.91)	Cls Loss 0.21 (0.21)	Self Training Loss 0.39 (0.39)	supconloss Loss 4.31 (4.31)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.0 (69.0)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 10 | Global 10 | warmup=OFF]
+  Pseudo label ratio:    89.91%
+  Pseudo label accuracy: 80.15%
+  Dynamic threshold:     [0.7916, 0.9203] mean=0.8580
+  Cls loss:              0.3228
+  Self-training loss:    0.3454
+  Supcon loss:           3.9951  
+  Total loss:            4.6634
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 76.360 Acc@5 97.136
+Epoch: [11][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.55 (4.55)	Cls Loss 0.36 (0.36)	Self Training Loss 0.23 (0.23)	supconloss Loss 3.96 (3.96)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 76.7 (76.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 11 | Global 11 | warmup=OFF]
+  Pseudo label ratio:    90.47%
+  Pseudo label accuracy: 81.69%
+  Dynamic threshold:     [0.7310, 0.9203] mean=0.8587
+  Cls loss:              0.3219
+  Self-training loss:    0.3144
+  Supcon loss:           3.9189  
+  Total loss:            4.5552
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 78.257 Acc@5 95.880
+Epoch: [12][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.58 (4.58)	Cls Loss 0.27 (0.27)	Self Training Loss 0.39 (0.39)	supconloss Loss 3.91 (3.91)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 12 | Global 12 | warmup=OFF]
+  Pseudo label ratio:    89.38%
+  Pseudo label accuracy: 80.70%
+  Dynamic threshold:     [0.7496, 0.8906] mean=0.8379
+  Cls loss:              0.2905
+  Self-training loss:    0.3284
+  Supcon loss:           3.9017  
+  Total loss:            4.5206
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 73.785 Acc@5 96.181
+Epoch: [13][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.94 (3.94)	Cls Loss 0.26 (0.26)	Self Training Loss 0.12 (0.12)	supconloss Loss 3.56 (3.56)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 76.7 (76.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 13 | Global 13 | warmup=OFF]
+  Pseudo label ratio:    90.22%
+  Pseudo label accuracy: 78.77%
+  Dynamic threshold:     [0.7533, 0.8313] mean=0.7945
+  Cls loss:              0.2931
+  Self-training loss:    0.2920
+  Supcon loss:           3.8610  
+  Total loss:            4.4461
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 74.074 Acc@5 96.296
+ * Acc@1 71.147 Acc@5 95.352
+Epoch: [14][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.64 (4.64)	Cls Loss 0.26 (0.26)	Self Training Loss 0.39 (0.39)	supconloss Loss 3.99 (3.99)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 71.4 (71.4)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 14 | Global 14 | warmup=OFF]
+  Pseudo label ratio:    91.16%
+  Pseudo label accuracy: 81.73%
+  Dynamic threshold:     [0.8281, 0.9203] mean=0.8664
+  Cls loss:              0.2604
+  Self-training loss:    0.2904
+  Supcon loss:           3.7655  
+  Total loss:            4.3164
+
+ * Acc@1 92.593 Acc@5 96.296
+ * Acc@1 78.508 Acc@5 96.835
+Epoch: [15][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.70 (3.70)	Cls Loss 0.14 (0.14)	Self Training Loss 0.25 (0.25)	supconloss Loss 3.31 (3.31)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 79.3 (79.3)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 15 | Global 15 | warmup=OFF]
+  Pseudo label ratio:    90.75%
+  Pseudo label accuracy: 80.34%
+  Dynamic threshold:     [0.7452, 0.8313] mean=0.7896
+  Cls loss:              0.2876
+  Self-training loss:    0.2916
+  Supcon loss:           3.7741  
+  Total loss:            4.3533
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 78.056 Acc@5 98.091
+Epoch: [16][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 5.37 (5.37)	Cls Loss 0.52 (0.52)	Self Training Loss 0.47 (0.47)	supconloss Loss 4.38 (4.38)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.2 (86.2)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 16 | Global 16 | warmup=OFF]
+  Pseudo label ratio:    91.22%
+  Pseudo label accuracy: 84.52%
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.7512
+  Cls loss:              0.2844
+  Self-training loss:    0.2629
+  Supcon loss:           3.7046  
+  Total loss:            4.2519
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 75.204 Acc@5 99.309
+Epoch: [17][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.13 (4.13)	Cls Loss 0.38 (0.38)	Self Training Loss 0.16 (0.16)	supconloss Loss 3.59 (3.59)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 17 | Global 17 | warmup=OFF]
+  Pseudo label ratio:    91.00%
+  Pseudo label accuracy: 81.32%
+  Dynamic threshold:     [0.7750, 0.8609] mean=0.8282
+  Cls loss:              0.2903
+  Self-training loss:    0.2866
+  Supcon loss:           3.7428  
+  Total loss:            4.3197
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 76.435 Acc@5 99.008
+Epoch: [18][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.29 (3.29)	Cls Loss 0.16 (0.16)	Self Training Loss 0.06 (0.06)	supconloss Loss 3.08 (3.08)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 75.9 (75.9)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 18 | Global 18 | warmup=OFF]
+  Pseudo label ratio:    91.31%
+  Pseudo label accuracy: 84.33%
+  Dynamic threshold:     [0.6500, 0.9203] mean=0.8535
+  Cls loss:              0.2599
+  Self-training loss:    0.2544
+  Supcon loss:           3.6237  
+  Total loss:            4.1380
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 74.702 Acc@5 97.814
+Epoch: [19][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.61 (4.61)	Cls Loss 0.34 (0.34)	Self Training Loss 0.40 (0.40)	supconloss Loss 3.87 (3.87)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 75.0 (75.0)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 19 | Global 19 | warmup=OFF]
+  Pseudo label ratio:    92.12%
+  Pseudo label accuracy: 83.24%
+  Dynamic threshold:     [0.6500, 0.8906] mean=0.8278
+  Cls loss:              0.2622
+  Self-training loss:    0.2603
+  Supcon loss:           3.6026  
+  Total loss:            4.1250
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 78.859 Acc@5 97.438
+Epoch: [20][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.10 (4.10)	Cls Loss 0.25 (0.25)	Self Training Loss 0.19 (0.19)	supconloss Loss 3.66 (3.66)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 20 | Global 20 | warmup=OFF]
+  Pseudo label ratio:    92.31%
+  Pseudo label accuracy: 85.14%
+  Dynamic threshold:     [0.7819, 0.8609] mean=0.8287
+  Cls loss:              0.2448
+  Self-training loss:    0.2199
+  Supcon loss:           3.5217  
+  Total loss:            3.9864
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 77.553 Acc@5 97.701
+Epoch: [21][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.78 (3.78)	Cls Loss 0.19 (0.19)	Self Training Loss 0.14 (0.14)	supconloss Loss 3.44 (3.44)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.0 (90.0)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 21 | Global 21 | warmup=OFF]
+  Pseudo label ratio:    93.03%
+  Pseudo label accuracy: 86.23%
+  Dynamic threshold:     [0.7913, 0.8906] mean=0.8381
+  Cls loss:              0.2551
+  Self-training loss:    0.2289
+  Supcon loss:           3.5658  
+  Total loss:            4.0497
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.176 Acc@5 99.221
+Epoch: [22][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.57 (3.57)	Cls Loss 0.26 (0.26)	Self Training Loss 0.08 (0.08)	supconloss Loss 3.24 (3.24)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 22 | Global 22 | warmup=OFF]
+  Pseudo label ratio:    92.19%
+  Pseudo label accuracy: 83.76%
+  Dynamic threshold:     [0.6967, 0.8313] mean=0.7684
+  Cls loss:              0.2666
+  Self-training loss:    0.2481
+  Supcon loss:           3.6012  
+  Total loss:            4.1159
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 80.593 Acc@5 98.694
+Epoch: [23][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.91 (3.91)	Cls Loss 0.19 (0.19)	Self Training Loss 0.29 (0.29)	supconloss Loss 3.43 (3.43)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 85.7 (85.7)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 23 | Global 23 | warmup=OFF]
+  Pseudo label ratio:    92.50%
+  Pseudo label accuracy: 84.02%
+  Dynamic threshold:     [0.6500, 0.7719] mean=0.7193
+  Cls loss:              0.2669
+  Self-training loss:    0.2454
+  Supcon loss:           3.5682  
+  Total loss:            4.0805
+
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 77.741 Acc@5 98.204
+Epoch: [24][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.15 (4.15)	Cls Loss 0.15 (0.15)	Self Training Loss 0.39 (0.39)	supconloss Loss 3.61 (3.61)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 24 | Global 24 | warmup=OFF]
+  Pseudo label ratio:    92.38%
+  Pseudo label accuracy: 84.68%
+  Dynamic threshold:     [0.7063, 0.8906] mean=0.8305
+  Cls loss:              0.2687
+  Self-training loss:    0.2490
+  Supcon loss:           3.6304  
+  Total loss:            4.1481
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 78.772 Acc@5 99.033
+Epoch: [25][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.33 (4.33)	Cls Loss 0.15 (0.15)	Self Training Loss 0.38 (0.38)	supconloss Loss 3.80 (3.80)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 25 | Global 25 | warmup=OFF]
+  Pseudo label ratio:    92.81%
+  Pseudo label accuracy: 82.86%
+  Dynamic threshold:     [0.7511, 0.8906] mean=0.8380
+  Cls loss:              0.2503
+  Self-training loss:    0.2065
+  Supcon loss:           3.4665  
+  Total loss:            3.9233
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.015 Acc@5 98.857
+Epoch: [26][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.76 (3.76)	Cls Loss 0.25 (0.25)	Self Training Loss 0.11 (0.11)	supconloss Loss 3.41 (3.41)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.1 (93.1)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 26 | Global 26 | warmup=OFF]
+  Pseudo label ratio:    93.62%
+  Pseudo label accuracy: 84.65%
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.7350
+  Cls loss:              0.2374
+  Self-training loss:    0.2097
+  Supcon loss:           3.4386  
+  Total loss:            3.8857
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 81.481 Acc@5 96.296
+ * Acc@1 75.757 Acc@5 94.837
+Epoch: [27][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.92 (3.92)	Cls Loss 0.40 (0.40)	Self Training Loss 0.06 (0.06)	supconloss Loss 3.46 (3.46)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 62.1 (62.1)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 27 | Global 27 | warmup=OFF]
+  Pseudo label ratio:    93.47%
+  Pseudo label accuracy: 83.82%
+  Dynamic threshold:     [0.8060, 0.9500] mean=0.8979
+  Cls loss:              0.2533
+  Self-training loss:    0.2094
+  Supcon loss:           3.4700  
+  Total loss:            3.9328
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 80.090 Acc@5 98.015
+Epoch: [28][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.50 (3.50)	Cls Loss 0.14 (0.14)	Self Training Loss 0.23 (0.23)	supconloss Loss 3.13 (3.13)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.6 (80.6)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 28 | Global 28 | warmup=OFF]
+  Pseudo label ratio:    93.94%
+  Pseudo label accuracy: 84.80%
+  Dynamic threshold:     [0.7561, 0.8609] mean=0.8236
+  Cls loss:              0.2269
+  Self-training loss:    0.2135
+  Supcon loss:           3.4140  
+  Total loss:            3.8544
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 85.185 Acc@5 100.000
+ * Acc@1 80.040 Acc@5 97.902
+Epoch: [29][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.05 (4.05)	Cls Loss 0.23 (0.23)	Self Training Loss 0.28 (0.28)	supconloss Loss 3.54 (3.54)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 100.0 (100.0)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 29 | Global 29 | warmup=OFF]
+  Pseudo label ratio:    93.06%
+  Pseudo label accuracy: 87.84%
+  Dynamic threshold:     [0.7278, 0.8906] mean=0.8274
+  Cls loss:              0.2223
+  Self-training loss:    0.2252
+  Supcon loss:           3.4559  
+  Total loss:            3.9034
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.527 Acc@5 98.078
+Epoch: [30][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.01 (4.01)	Cls Loss 0.23 (0.23)	Self Training Loss 0.23 (0.23)	supconloss Loss 3.55 (3.55)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.4 (96.4)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 30 | Global 30 | warmup=OFF]
+  Pseudo label ratio:    93.59%
+  Pseudo label accuracy: 85.38%
+  Dynamic threshold:     [0.8029, 0.9203] mean=0.8784
+  Cls loss:              0.2368
+  Self-training loss:    0.2197
+  Supcon loss:           3.4729  
+  Total loss:            3.9294
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 80.631 Acc@5 98.392
+Epoch: [31][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.75 (3.75)	Cls Loss 0.08 (0.08)	Self Training Loss 0.34 (0.34)	supconloss Loss 3.33 (3.33)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 31 | Global 31 | warmup=OFF]
+  Pseudo label ratio:    93.81%
+  Pseudo label accuracy: 84.44%
+  Dynamic threshold:     [0.7826, 0.9203] mean=0.8885
+  Cls loss:              0.1926
+  Self-training loss:    0.2271
+  Supcon loss:           3.3976  
+  Total loss:            3.8174
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.819 Acc@5 98.279
+Epoch: [32][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.35 (4.35)	Cls Loss 0.50 (0.50)	Self Training Loss 0.18 (0.18)	supconloss Loss 3.67 (3.67)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 32 | Global 32 | warmup=OFF]
+  Pseudo label ratio:    93.84%
+  Pseudo label accuracy: 84.05%
+  Dynamic threshold:     [0.7511, 0.8906] mean=0.8368
+  Cls loss:              0.2274
+  Self-training loss:    0.1969
+  Supcon loss:           3.3805  
+  Total loss:            3.8048
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.155 Acc@5 98.430
+Epoch: [33][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.40 (3.40)	Cls Loss 0.28 (0.28)	Self Training Loss 0.04 (0.04)	supconloss Loss 3.09 (3.09)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.8 (93.8)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 33 | Global 33 | warmup=OFF]
+  Pseudo label ratio:    93.28%
+  Pseudo label accuracy: 83.48%
+  Dynamic threshold:     [0.8127, 0.9203] mean=0.8729
+  Cls loss:              0.2129
+  Self-training loss:    0.2207
+  Supcon loss:           3.3870  
+  Total loss:            3.8206
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.317 Acc@5 96.910
+Epoch: [34][  0/100]	Time 0.42 (0.42)	Data 0.3 (0.3)	Loss 3.84 (3.84)	Cls Loss 0.36 (0.36)	Self Training Loss 0.13 (0.13)	supconloss Loss 3.35 (3.35)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 84.4 (84.4)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 34 | Global 34 | warmup=OFF]
+  Pseudo label ratio:    93.97%
+  Pseudo label accuracy: 85.57%
+  Dynamic threshold:     [0.6986, 0.8609] mean=0.8057
+  Cls loss:              0.2273
+  Self-training loss:    0.1975
+  Supcon loss:           3.3485  
+  Total loss:            3.7732
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 84.700 Acc@5 97.350
+Epoch: [35][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.81 (3.81)	Cls Loss 0.29 (0.29)	Self Training Loss 0.11 (0.11)	supconloss Loss 3.41 (3.41)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 89.7 (89.7)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 35 | Global 35 | warmup=OFF]
+  Pseudo label ratio:    94.31%
+  Pseudo label accuracy: 85.82%
+  Dynamic threshold:     [0.7477, 0.8609] mean=0.8017
+  Cls loss:              0.2142
+  Self-training loss:    0.1783
+  Supcon loss:           3.3039  
+  Total loss:            3.6964
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 80.605 Acc@5 97.350
+Epoch: [36][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.05 (4.05)	Cls Loss 0.51 (0.51)	Self Training Loss 0.03 (0.03)	supconloss Loss 3.51 (3.51)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 36 | Global 36 | warmup=OFF]
+  Pseudo label ratio:    94.12%
+  Pseudo label accuracy: 87.88%
+  Dynamic threshold:     [0.7550, 0.8906] mean=0.8420
+  Cls loss:              0.2299
+  Self-training loss:    0.1827
+  Supcon loss:           3.3318  
+  Total loss:            3.7444
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.354 Acc@5 99.724
+Epoch: [37][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 4.50 (4.50)	Cls Loss 0.48 (0.48)	Self Training Loss 0.29 (0.29)	supconloss Loss 3.72 (3.72)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.3 (93.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 37 | Global 37 | warmup=OFF]
+  Pseudo label ratio:    94.66%
+  Pseudo label accuracy: 85.57%
+  Dynamic threshold:     [0.6500, 0.8906] mean=0.8231
+  Cls loss:              0.2511
+  Self-training loss:    0.1888
+  Supcon loss:           3.3612  
+  Total loss:            3.8012
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.449 Acc@5 97.764
+Epoch: [38][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.63 (3.63)	Cls Loss 0.12 (0.12)	Self Training Loss 0.16 (0.16)	supconloss Loss 3.34 (3.34)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 38 | Global 38 | warmup=OFF]
+  Pseudo label ratio:    94.44%
+  Pseudo label accuracy: 86.47%
+  Dynamic threshold:     [0.6876, 0.8313] mean=0.7939
+  Cls loss:              0.2259
+  Self-training loss:    0.1793
+  Supcon loss:           3.3410  
+  Total loss:            3.7461
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.389 Acc@5 99.096
+Epoch: [39][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.65 (3.65)	Cls Loss 0.21 (0.21)	Self Training Loss 0.16 (0.16)	supconloss Loss 3.29 (3.29)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.1 (93.1)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 39 | Global 39 | warmup=OFF]
+  Pseudo label ratio:    94.88%
+  Pseudo label accuracy: 85.90%
+  Dynamic threshold:     [0.7752, 0.8609] mean=0.8194
+  Cls loss:              0.2161
+  Self-training loss:    0.1857
+  Supcon loss:           3.3137  
+  Total loss:            3.7155
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.841 Acc@5 99.184
+Epoch: [40][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.05 (4.05)	Cls Loss 0.56 (0.56)	Self Training Loss 0.05 (0.05)	supconloss Loss 3.44 (3.44)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 40 | Global 40 | warmup=OFF]
+  Pseudo label ratio:    95.31%
+  Pseudo label accuracy: 87.67%
+  Dynamic threshold:     [0.7543, 0.8313] mean=0.7921
+  Cls loss:              0.2170
+  Self-training loss:    0.1787
+  Supcon loss:           3.2829  
+  Total loss:            3.6786
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 84.550 Acc@5 99.673
+Epoch: [41][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.52 (3.52)	Cls Loss 0.15 (0.15)	Self Training Loss 0.19 (0.19)	supconloss Loss 3.18 (3.18)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.6 (90.6)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 41 | Global 41 | warmup=OFF]
+  Pseudo label ratio:    95.25%
+  Pseudo label accuracy: 85.89%
+  Dynamic threshold:     [0.6788, 0.8016] mean=0.7588
+  Cls loss:              0.1964
+  Self-training loss:    0.1927
+  Supcon loss:           3.2561  
+  Total loss:            3.6453
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.028 Acc@5 98.530
+Epoch: [42][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.57 (3.57)	Cls Loss 0.13 (0.13)	Self Training Loss 0.16 (0.16)	supconloss Loss 3.28 (3.28)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 85.7 (85.7)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 42 | Global 42 | warmup=OFF]
+  Pseudo label ratio:    94.78%
+  Pseudo label accuracy: 85.59%
+  Dynamic threshold:     [0.8343, 0.8906] mean=0.8520
+  Cls loss:              0.2097
+  Self-training loss:    0.1777
+  Supcon loss:           3.2525  
+  Total loss:            3.6398
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 84.361 Acc@5 98.631
+Epoch: [43][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.24 (3.24)	Cls Loss 0.27 (0.27)	Self Training Loss 0.04 (0.04)	supconloss Loss 2.93 (2.93)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.1 (87.1)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 43 | Global 43 | warmup=OFF]
+  Pseudo label ratio:    95.56%
+  Pseudo label accuracy: 85.42%
+  Dynamic threshold:     [0.8298, 0.9203] mean=0.8817
+  Cls loss:              0.2144
+  Self-training loss:    0.1872
+  Supcon loss:           3.2774  
+  Total loss:            3.6790
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 86.949 Acc@5 99.447
+Epoch: [44][  0/100]	Time 0.42 (0.42)	Data 0.3 (0.3)	Loss 3.21 (3.21)	Cls Loss 0.12 (0.12)	Self Training Loss 0.17 (0.17)	supconloss Loss 2.92 (2.92)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.8 (96.8)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 44 | Global 44 | warmup=OFF]
+  Pseudo label ratio:    95.56%
+  Pseudo label accuracy: 85.71%
+  Dynamic threshold:     [0.7391, 0.8906] mean=0.8317
+  Cls loss:              0.1937
+  Self-training loss:    0.1702
+  Supcon loss:           3.2161  
+  Total loss:            3.5799
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.181 Acc@5 99.699
+Epoch: [45][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.43 (3.43)	Cls Loss 0.09 (0.09)	Self Training Loss 0.22 (0.22)	supconloss Loss 3.13 (3.13)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 45 | Global 45 | warmup=OFF]
+  Pseudo label ratio:    94.66%
+  Pseudo label accuracy: 84.65%
+  Dynamic threshold:     [0.7793, 0.8906] mean=0.8537
+  Cls loss:              0.1815
+  Self-training loss:    0.1889
+  Supcon loss:           3.2086  
+  Total loss:            3.5790
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.834 Acc@5 98.179
+Epoch: [46][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.00 (3.00)	Cls Loss 0.07 (0.07)	Self Training Loss 0.12 (0.12)	supconloss Loss 2.81 (2.81)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.6 (90.6)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 46 | Global 46 | warmup=OFF]
+  Pseudo label ratio:    95.31%
+  Pseudo label accuracy: 86.10%
+  Dynamic threshold:     [0.7794, 0.8906] mean=0.8365
+  Cls loss:              0.1775
+  Self-training loss:    0.1715
+  Supcon loss:           3.1955  
+  Total loss:            3.5445
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.211 Acc@5 98.656
+Epoch: [47][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.44 (3.44)	Cls Loss 0.31 (0.31)	Self Training Loss 0.10 (0.10)	supconloss Loss 3.04 (3.04)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 47 | Global 47 | warmup=OFF]
+  Pseudo label ratio:    95.97%
+  Pseudo label accuracy: 86.45%
+  Dynamic threshold:     [0.7579, 0.9203] mean=0.8663
+  Cls loss:              0.1924
+  Self-training loss:    0.1633
+  Supcon loss:           3.1951  
+  Total loss:            3.5508
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.213 Acc@5 98.581
+Epoch: [48][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.64 (3.64)	Cls Loss 0.24 (0.24)	Self Training Loss 0.22 (0.22)	supconloss Loss 3.18 (3.18)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 48 | Global 48 | warmup=OFF]
+  Pseudo label ratio:    95.97%
+  Pseudo label accuracy: 83.91%
+  Dynamic threshold:     [0.7749, 0.8609] mean=0.8174
+  Cls loss:              0.2136
+  Self-training loss:    0.1664
+  Supcon loss:           3.2180  
+  Total loss:            3.5980
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 81.058 Acc@5 98.807
+Epoch: [49][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.23 (3.23)	Cls Loss 0.16 (0.16)	Self Training Loss 0.06 (0.06)	supconloss Loss 3.01 (3.01)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 77.4 (77.4)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 49 | Global 49 | warmup=OFF]
+  Pseudo label ratio:    96.22%
+  Pseudo label accuracy: 85.16%
+  Dynamic threshold:     [0.8011, 0.8906] mean=0.8571
+  Cls loss:              0.1965
+  Self-training loss:    0.1618
+  Supcon loss:           3.1950  
+  Total loss:            3.5534
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.645 Acc@5 99.975
+Epoch: [50][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.71 (3.71)	Cls Loss 0.15 (0.15)	Self Training Loss 0.27 (0.27)	supconloss Loss 3.29 (3.29)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.8 (96.8)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 50 | Global 50 | warmup=OFF]
+  Pseudo label ratio:    95.53%
+  Pseudo label accuracy: 84.07%
+  Dynamic threshold:     [0.7150, 0.8906] mean=0.8301
+  Cls loss:              0.1919
+  Self-training loss:    0.1740
+  Supcon loss:           3.1870  
+  Total loss:            3.5530
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 81.409 Acc@5 99.623
+Epoch: [51][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.85 (3.85)	Cls Loss 0.16 (0.16)	Self Training Loss 0.34 (0.34)	supconloss Loss 3.35 (3.35)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.0 (90.0)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 51 | Global 51 | warmup=OFF]
+  Pseudo label ratio:    95.69%
+  Pseudo label accuracy: 84.65%
+  Dynamic threshold:     [0.8615, 0.9500] mean=0.9048
+  Cls loss:              0.1906
+  Self-training loss:    0.1664
+  Supcon loss:           3.1649  
+  Total loss:            3.5219
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.499 Acc@5 98.719
+Epoch: [52][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.52 (3.52)	Cls Loss 0.09 (0.09)	Self Training Loss 0.21 (0.21)	supconloss Loss 3.22 (3.22)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 74.2 (74.2)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 52 | Global 52 | warmup=OFF]
+  Pseudo label ratio:    96.16%
+  Pseudo label accuracy: 84.08%
+  Dynamic threshold:     [0.7128, 0.8313] mean=0.7792
+  Cls loss:              0.2111
+  Self-training loss:    0.1542
+  Supcon loss:           3.1814  
+  Total loss:            3.5467
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.303 Acc@5 98.731
+Epoch: [53][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.20 (3.20)	Cls Loss 0.08 (0.08)	Self Training Loss 0.07 (0.07)	supconloss Loss 3.05 (3.05)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 53 | Global 53 | warmup=OFF]
+  Pseudo label ratio:    96.16%
+  Pseudo label accuracy: 86.32%
+  Dynamic threshold:     [0.8330, 0.9203] mean=0.8734
+  Cls loss:              0.1704
+  Self-training loss:    0.1567
+  Supcon loss:           3.1098  
+  Total loss:            3.4370
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.416 Acc@5 99.786
+Epoch: [54][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.54 (3.54)	Cls Loss 0.21 (0.21)	Self Training Loss 0.18 (0.18)	supconloss Loss 3.16 (3.16)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.5 (93.5)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 54 | Global 54 | warmup=OFF]
+  Pseudo label ratio:    96.28%
+  Pseudo label accuracy: 84.65%
+  Dynamic threshold:     [0.7955, 0.9500] mean=0.9053
+  Cls loss:              0.1871
+  Self-training loss:    0.1590
+  Supcon loss:           3.1291  
+  Total loss:            3.4752
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 84.173 Acc@5 98.983
+Epoch: [55][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 3.69 (3.69)	Cls Loss 0.22 (0.22)	Self Training Loss 0.15 (0.15)	supconloss Loss 3.32 (3.32)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 55 | Global 55 | warmup=OFF]
+  Pseudo label ratio:    95.59%
+  Pseudo label accuracy: 86.37%
+  Dynamic threshold:     [0.7589, 0.8609] mean=0.8335
+  Cls loss:              0.1768
+  Self-training loss:    0.1497
+  Supcon loss:           3.1059  
+  Total loss:            3.4324
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.123 Acc@5 98.819
+Epoch: [56][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.95 (3.95)	Cls Loss 0.25 (0.25)	Self Training Loss 0.18 (0.18)	supconloss Loss 3.52 (3.52)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.2 (86.2)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 56 | Global 56 | warmup=OFF]
+  Pseudo label ratio:    96.00%
+  Pseudo label accuracy: 83.33%
+  Dynamic threshold:     [0.7950, 0.8906] mean=0.8498
+  Cls loss:              0.1715
+  Self-training loss:    0.1557
+  Supcon loss:           3.1156  
+  Total loss:            3.4429
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 80.643 Acc@5 98.869
+Epoch: [57][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.66 (3.66)	Cls Loss 0.50 (0.50)	Self Training Loss 0.02 (0.02)	supconloss Loss 3.14 (3.14)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.1 (87.1)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 57 | Global 57 | warmup=OFF]
+  Pseudo label ratio:    96.38%
+  Pseudo label accuracy: 84.34%
+  Dynamic threshold:     [0.8568, 0.9500] mean=0.9114
+  Cls loss:              0.1935
+  Self-training loss:    0.1551
+  Supcon loss:           3.1474  
+  Total loss:            3.4960
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 81.874 Acc@5 99.611
+Epoch: [58][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 3.26 (3.26)	Cls Loss 0.19 (0.19)	Self Training Loss 0.14 (0.14)	supconloss Loss 2.92 (2.92)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.6 (80.6)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 58 | Global 58 | warmup=OFF]
+  Pseudo label ratio:    96.28%
+  Pseudo label accuracy: 82.83%
+  Dynamic threshold:     [0.8166, 0.9500] mean=0.8957
+  Cls loss:              0.2175
+  Self-training loss:    0.1600
+  Supcon loss:           3.2091  
+  Total loss:            3.5866
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 82.088 Acc@5 99.937
+Epoch: [59][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 3.21 (3.21)	Cls Loss 0.10 (0.10)	Self Training Loss 0.15 (0.15)	supconloss Loss 2.97 (2.97)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.6 (90.6)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 59 | Global 59 | warmup=OFF]
+  Pseudo label ratio:    96.62%
+  Pseudo label accuracy: 85.06%
+  Dynamic threshold:     [0.7904, 0.9203] mean=0.8826
+  Cls loss:              0.2068
+  Self-training loss:    0.1437
+  Supcon loss:           3.1511  
+  Total loss:            3.5016
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.608 Acc@5 99.761
+Epoch: [60][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.02 (3.02)	Cls Loss 0.17 (0.17)	Self Training Loss 0.09 (0.09)	supconloss Loss 2.76 (2.76)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 60 | Global 60 | warmup=OFF]
+  Pseudo label ratio:    96.47%
+  Pseudo label accuracy: 85.20%
+  Dynamic threshold:     [0.8019, 0.9203] mean=0.8744
+  Cls loss:              0.1875
+  Self-training loss:    0.1431
+  Supcon loss:           3.1204  
+  Total loss:            3.4510
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.703 Acc@5 99.962
+Epoch: [61][  0/100]	Time 0.53 (0.53)	Data 0.3 (0.3)	Loss 3.66 (3.66)	Cls Loss 0.14 (0.14)	Self Training Loss 0.29 (0.29)	supconloss Loss 3.23 (3.23)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 79.3 (79.3)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 61 | Global 61 | warmup=OFF]
+  Pseudo label ratio:    95.66%
+  Pseudo label accuracy: 84.09%
+  Dynamic threshold:     [0.8334, 0.9500] mean=0.9075
+  Cls loss:              0.1644
+  Self-training loss:    0.1353
+  Supcon loss:           3.0459  
+  Total loss:            3.3457
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.457 Acc@5 98.204
+Epoch: [62][  0/100]	Time 1.28 (1.28)	Data 0.6 (0.6)	Loss 3.53 (3.53)	Cls Loss 0.09 (0.09)	Self Training Loss 0.23 (0.23)	supconloss Loss 3.22 (3.22)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.8 (93.8)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 62 | Global 62 | warmup=OFF]
+  Pseudo label ratio:    96.47%
+  Pseudo label accuracy: 84.71%
+  Dynamic threshold:     [0.8028, 0.9203] mean=0.8817
+  Cls loss:              0.2019
+  Self-training loss:    0.1459
+  Supcon loss:           3.1348  
+  Total loss:            3.4826
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 81.497 Acc@5 98.304
+Epoch: [63][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 3.85 (3.85)	Cls Loss 0.39 (0.39)	Self Training Loss 0.20 (0.20)	supconloss Loss 3.26 (3.26)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 78.6 (78.6)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 63 | Global 63 | warmup=OFF]
+  Pseudo label ratio:    95.78%
+  Pseudo label accuracy: 84.60%
+  Dynamic threshold:     [0.7479, 0.8609] mean=0.8176
+  Cls loss:              0.1925
+  Self-training loss:    0.1484
+  Supcon loss:           3.1181  
+  Total loss:            3.4590
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.442 Acc@5 99.824
+Epoch: [64][  0/100]	Time 0.50 (0.50)	Data 0.3 (0.3)	Loss 4.04 (4.04)	Cls Loss 0.24 (0.24)	Self Training Loss 0.36 (0.36)	supconloss Loss 3.43 (3.43)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 84.4 (84.4)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 64 | Global 64 | warmup=OFF]
+  Pseudo label ratio:    96.69%
+  Pseudo label accuracy: 86.94%
+  Dynamic threshold:     [0.7462, 0.8313] mean=0.7983
+  Cls loss:              0.1866
+  Self-training loss:    0.1314
+  Supcon loss:           3.0535  
+  Total loss:            3.3714
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 86.132 Acc@5 99.786
+Epoch: [65][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.74 (3.74)	Cls Loss 0.21 (0.21)	Self Training Loss 0.18 (0.18)	supconloss Loss 3.35 (3.35)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 65 | Global 65 | warmup=OFF]
+  Pseudo label ratio:    95.91%
+  Pseudo label accuracy: 86.58%
+  Dynamic threshold:     [0.8530, 0.9500] mean=0.9162
+  Cls loss:              0.1785
+  Self-training loss:    0.1370
+  Supcon loss:           3.0771  
+  Total loss:            3.3926
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 83.633 Acc@5 99.146
+Epoch: [66][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 4.67 (4.67)	Cls Loss 0.18 (0.18)	Self Training Loss 0.53 (0.53)	supconloss Loss 3.96 (3.96)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.2 (86.2)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 66 | Global 66 | warmup=OFF]
+  Pseudo label ratio:    96.38%
+  Pseudo label accuracy: 85.08%
+  Dynamic threshold:     [0.7571, 0.8906] mean=0.8487
+  Cls loss:              0.1916
+  Self-training loss:    0.1417
+  Supcon loss:           3.0947  
+  Total loss:            3.4280
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.113 Acc@5 97.902
+Epoch: [67][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 4.13 (4.13)	Cls Loss 0.41 (0.41)	Self Training Loss 0.22 (0.22)	supconloss Loss 3.50 (3.50)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 67 | Global 67 | warmup=OFF]
+  Pseudo label ratio:    96.44%
+  Pseudo label accuracy: 84.96%
+  Dynamic threshold:     [0.8021, 0.9500] mean=0.9166
+  Cls loss:              0.1755
+  Self-training loss:    0.1346
+  Supcon loss:           3.0781  
+  Total loss:            3.3883
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 84.449 Acc@5 98.417
+Epoch: [68][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.75 (3.75)	Cls Loss 0.33 (0.33)	Self Training Loss 0.11 (0.11)	supconloss Loss 3.30 (3.30)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.5 (87.5)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 68 | Global 68 | warmup=OFF]
+  Pseudo label ratio:    96.41%
+  Pseudo label accuracy: 84.57%
+  Dynamic threshold:     [0.8301, 0.8609] mean=0.8493
+  Cls loss:              0.1873
+  Self-training loss:    0.1360
+  Supcon loss:           3.1056  
+  Total loss:            3.4289
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.565 Acc@5 99.422
+Epoch: [69][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 3.25 (3.25)	Cls Loss 0.24 (0.24)	Self Training Loss 0.15 (0.15)	supconloss Loss 2.86 (2.86)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.1 (87.1)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 69 | Global 69 | warmup=OFF]
+  Pseudo label ratio:    96.53%
+  Pseudo label accuracy: 84.43%
+  Dynamic threshold:     [0.7125, 0.8016] mean=0.7642
+  Cls loss:              0.1891
+  Self-training loss:    0.1288
+  Supcon loss:           3.0505  
+  Total loss:            3.3685
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 81.824 Acc@5 97.953
+Epoch: [70][  0/100]	Time 0.47 (0.47)	Data 0.3 (0.3)	Loss 3.36 (3.36)	Cls Loss 0.08 (0.08)	Self Training Loss 0.16 (0.16)	supconloss Loss 3.12 (3.12)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.7 (96.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 70 | Global 70 | warmup=OFF]
+  Pseudo label ratio:    96.09%
+  Pseudo label accuracy: 84.26%
+  Dynamic threshold:     [0.7810, 0.9500] mean=0.9011
+  Cls loss:              0.1664
+  Self-training loss:    0.1439
+  Supcon loss:           3.0704  
+  Total loss:            3.3807
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 82.628 Acc@5 99.611
+Epoch: [71][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.92 (3.92)	Cls Loss 0.16 (0.16)	Self Training Loss 0.41 (0.41)	supconloss Loss 3.36 (3.36)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 77.4 (77.4)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 71 | Global 71 | warmup=OFF]
+  Pseudo label ratio:    96.72%
+  Pseudo label accuracy: 84.36%
+  Dynamic threshold:     [0.7433, 0.8906] mean=0.8479
+  Cls loss:              0.2026
+  Self-training loss:    0.1371
+  Supcon loss:           3.0882  
+  Total loss:            3.4279
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.130 Acc@5 98.254
+Epoch: [72][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.02 (3.02)	Cls Loss 0.14 (0.14)	Self Training Loss 0.02 (0.02)	supconloss Loss 2.86 (2.86)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 81.2 (81.2)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 72 | Global 72 | warmup=OFF]
+  Pseudo label ratio:    95.97%
+  Pseudo label accuracy: 82.81%
+  Dynamic threshold:     [0.8201, 0.9203] mean=0.8852
+  Cls loss:              0.1584
+  Self-training loss:    0.1395
+  Supcon loss:           3.0438  
+  Total loss:            3.3417
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.507 Acc@5 98.530
+Epoch: [73][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 2.99 (2.99)	Cls Loss 0.11 (0.11)	Self Training Loss 0.07 (0.07)	supconloss Loss 2.80 (2.80)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.0 (90.0)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 73 | Global 73 | warmup=OFF]
+  Pseudo label ratio:    95.38%
+  Pseudo label accuracy: 86.89%
+  Dynamic threshold:     [0.7932, 0.8906] mean=0.8541
+  Cls loss:              0.1873
+  Self-training loss:    0.1374
+  Supcon loss:           3.0506  
+  Total loss:            3.3753
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 85.140 Acc@5 99.297
+Epoch: [74][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.40 (3.40)	Cls Loss 0.19 (0.19)	Self Training Loss 0.05 (0.05)	supconloss Loss 3.15 (3.15)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 74 | Global 74 | warmup=OFF]
+  Pseudo label ratio:    96.25%
+  Pseudo label accuracy: 88.18%
+  Dynamic threshold:     [0.6809, 0.8313] mean=0.7908
+  Cls loss:              0.1687
+  Self-training loss:    0.1256
+  Supcon loss:           3.0267  
+  Total loss:            3.3210
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.253 Acc@5 97.865
+Epoch: [75][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.92 (3.92)	Cls Loss 0.38 (0.38)	Self Training Loss 0.20 (0.20)	supconloss Loss 3.34 (3.34)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.5 (87.5)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 75 | Global 75 | warmup=OFF]
+  Pseudo label ratio:    95.84%
+  Pseudo label accuracy: 88.91%
+  Dynamic threshold:     [0.8143, 0.9203] mean=0.8842
+  Cls loss:              0.1783
+  Self-training loss:    0.1284
+  Supcon loss:           3.0337  
+  Total loss:            3.3404
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 88.632 Acc@5 98.656
+Epoch: [76][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.02 (3.02)	Cls Loss 0.09 (0.09)	Self Training Loss 0.12 (0.12)	supconloss Loss 2.82 (2.82)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.3 (83.3)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 76 | Global 76 | warmup=OFF]
+  Pseudo label ratio:    95.81%
+  Pseudo label accuracy: 85.65%
+  Dynamic threshold:     [0.7765, 0.9203] mean=0.8728
+  Cls loss:              0.1887
+  Self-training loss:    0.1380
+  Supcon loss:           3.0660  
+  Total loss:            3.3928
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.995 Acc@5 97.902
+Epoch: [77][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 2.88 (2.88)	Cls Loss 0.09 (0.09)	Self Training Loss 0.07 (0.07)	supconloss Loss 2.72 (2.72)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 77 | Global 77 | warmup=OFF]
+  Pseudo label ratio:    96.88%
+  Pseudo label accuracy: 85.00%
+  Dynamic threshold:     [0.7945, 0.9500] mean=0.9008
+  Cls loss:              0.1540
+  Self-training loss:    0.1348
+  Supcon loss:           3.0346  
+  Total loss:            3.3235
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.552 Acc@5 98.455
+Epoch: [78][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.28 (3.28)	Cls Loss 0.03 (0.03)	Self Training Loss 0.24 (0.24)	supconloss Loss 3.01 (3.01)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 86.7 (86.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 78 | Global 78 | warmup=OFF]
+  Pseudo label ratio:    96.72%
+  Pseudo label accuracy: 84.10%
+  Dynamic threshold:     [0.7002, 0.8313] mean=0.7913
+  Cls loss:              0.1723
+  Self-training loss:    0.1286
+  Supcon loss:           3.0441  
+  Total loss:            3.3451
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 81.296 Acc@5 97.664
+Epoch: [79][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.09 (3.09)	Cls Loss 0.22 (0.22)	Self Training Loss 0.04 (0.04)	supconloss Loss 2.83 (2.83)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 93.5 (93.5)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 79 | Global 79 | warmup=OFF]
+  Pseudo label ratio:    96.19%
+  Pseudo label accuracy: 82.91%
+  Dynamic threshold:     [0.8314, 0.9203] mean=0.8713
+  Cls loss:              0.1517
+  Self-training loss:    0.1193
+  Supcon loss:           2.9872  
+  Total loss:            3.2582
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 80.455 Acc@5 98.354
+Epoch: [80][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 4.31 (4.31)	Cls Loss 0.35 (0.35)	Self Training Loss 0.37 (0.37)	supconloss Loss 3.59 (3.59)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 70.0 (70.0)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 80 | Global 80 | warmup=OFF]
+  Pseudo label ratio:    96.09%
+  Pseudo label accuracy: 83.61%
+  Dynamic threshold:     [0.8317, 0.9500] mean=0.9002
+  Cls loss:              0.1827
+  Self-training loss:    0.1370
+  Supcon loss:           3.0392  
+  Total loss:            3.3588
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 81.661 Acc@5 97.890
+Epoch: [81][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.35 (3.35)	Cls Loss 0.21 (0.21)	Self Training Loss 0.10 (0.10)	supconloss Loss 3.04 (3.04)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.0 (69.0)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 81 | Global 81 | warmup=OFF]
+  Pseudo label ratio:    96.09%
+  Pseudo label accuracy: 85.20%
+  Dynamic threshold:     [0.7491, 0.8609] mean=0.8167
+  Cls loss:              0.1727
+  Self-training loss:    0.1341
+  Supcon loss:           3.0471  
+  Total loss:            3.3539
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 81.610 Acc@5 98.643
+Epoch: [82][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 2.72 (2.72)	Cls Loss 0.05 (0.05)	Self Training Loss 0.04 (0.04)	supconloss Loss 2.63 (2.63)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.6 (80.6)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 82 | Global 82 | warmup=OFF]
+  Pseudo label ratio:    95.62%
+  Pseudo label accuracy: 84.25%
+  Dynamic threshold:     [0.7635, 0.9500] mean=0.8897
+  Cls loss:              0.1565
+  Self-training loss:    0.1450
+  Supcon loss:           2.9938  
+  Total loss:            3.2953
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.959 Acc@5 98.756
+Epoch: [83][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.80 (3.80)	Cls Loss 0.39 (0.39)	Self Training Loss 0.20 (0.20)	supconloss Loss 3.20 (3.20)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 74.2 (74.2)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 83 | Global 83 | warmup=OFF]
+  Pseudo label ratio:    95.16%
+  Pseudo label accuracy: 84.40%
+  Dynamic threshold:     [0.7700, 0.8906] mean=0.8463
+  Cls loss:              0.1724
+  Self-training loss:    0.1451
+  Supcon loss:           3.0525  
+  Total loss:            3.3700
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.243 Acc@5 98.455
+Epoch: [84][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.43 (3.43)	Cls Loss 0.32 (0.32)	Self Training Loss 0.09 (0.09)	supconloss Loss 3.02 (3.02)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 90.3 (90.3)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 84 | Global 84 | warmup=OFF]
+  Pseudo label ratio:    96.12%
+  Pseudo label accuracy: 86.02%
+  Dynamic threshold:     [0.7759, 0.8906] mean=0.8540
+  Cls loss:              0.1755
+  Self-training loss:    0.1250
+  Supcon loss:           3.0258  
+  Total loss:            3.3263
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.165 Acc@5 99.184
+Epoch: [85][  0/100]	Time 0.47 (0.47)	Data 0.3 (0.3)	Loss 3.44 (3.44)	Cls Loss 0.29 (0.29)	Self Training Loss 0.05 (0.05)	supconloss Loss 3.09 (3.09)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 84.4 (84.4)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 85 | Global 85 | warmup=OFF]
+  Pseudo label ratio:    95.91%
+  Pseudo label accuracy: 85.53%
+  Dynamic threshold:     [0.8735, 0.9500] mean=0.9176
+  Cls loss:              0.1701
+  Self-training loss:    0.1274
+  Supcon loss:           3.0286  
+  Total loss:            3.3262
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 85.366 Acc@5 99.058
+Epoch: [86][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.48 (3.48)	Cls Loss 0.29 (0.29)	Self Training Loss 0.04 (0.04)	supconloss Loss 3.15 (3.15)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 100.0 (100.0)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 86 | Global 86 | warmup=OFF]
+  Pseudo label ratio:    96.50%
+  Pseudo label accuracy: 84.68%
+  Dynamic threshold:     [0.7625, 0.8906] mean=0.8411
+  Cls loss:              0.1884
+  Self-training loss:    0.1188
+  Supcon loss:           3.0457  
+  Total loss:            3.3528
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.256 Acc@5 98.304
+Epoch: [87][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 2.80 (2.80)	Cls Loss 0.11 (0.11)	Self Training Loss 0.04 (0.04)	supconloss Loss 2.65 (2.65)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 87.5 (87.5)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 87 | Global 87 | warmup=OFF]
+  Pseudo label ratio:    96.34%
+  Pseudo label accuracy: 83.55%
+  Dynamic threshold:     [0.8175, 0.9500] mean=0.9080
+  Cls loss:              0.1642
+  Self-training loss:    0.1241
+  Supcon loss:           2.9982  
+  Total loss:            3.2865
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.954 Acc@5 98.204
+Epoch: [88][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.20 (3.20)	Cls Loss 0.28 (0.28)	Self Training Loss 0.07 (0.07)	supconloss Loss 2.85 (2.85)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.6 (80.6)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 88 | Global 88 | warmup=OFF]
+  Pseudo label ratio:    96.62%
+  Pseudo label accuracy: 84.38%
+  Dynamic threshold:     [0.8181, 0.9500] mean=0.9240
+  Cls loss:              0.1833
+  Self-training loss:    0.1129
+  Supcon loss:           3.0078  
+  Total loss:            3.3040
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.251 Acc@5 98.530
+Epoch: [89][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.43 (3.43)	Cls Loss 0.31 (0.31)	Self Training Loss 0.08 (0.08)	supconloss Loss 3.05 (3.05)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 89 | Global 89 | warmup=OFF]
+  Pseudo label ratio:    96.47%
+  Pseudo label accuracy: 85.13%
+  Dynamic threshold:     [0.8262, 0.9203] mean=0.8882
+  Cls loss:              0.1953
+  Self-training loss:    0.1098
+  Supcon loss:           3.0137  
+  Total loss:            3.3188
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.050 Acc@5 99.033
+Epoch: [90][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 3.17 (3.17)	Cls Loss 0.12 (0.12)	Self Training Loss 0.11 (0.11)	supconloss Loss 2.94 (2.94)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 90 | Global 90 | warmup=OFF]
+  Pseudo label ratio:    95.97%
+  Pseudo label accuracy: 84.53%
+  Dynamic threshold:     [0.8285, 0.9203] mean=0.8742
+  Cls loss:              0.1531
+  Self-training loss:    0.1325
+  Supcon loss:           2.9842  
+  Total loss:            3.2697
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.223 Acc@5 99.900
+Epoch: [91][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.37 (3.37)	Cls Loss 0.13 (0.13)	Self Training Loss 0.20 (0.20)	supconloss Loss 3.04 (3.04)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 79.3 (79.3)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 91 | Global 91 | warmup=OFF]
+  Pseudo label ratio:    95.84%
+  Pseudo label accuracy: 84.77%
+  Dynamic threshold:     [0.8541, 0.9203] mean=0.8898
+  Cls loss:              0.1619
+  Self-training loss:    0.1057
+  Supcon loss:           2.9628  
+  Total loss:            3.2305
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 83.080 Acc@5 99.900
+Epoch: [92][  0/100]	Time 0.46 (0.46)	Data 0.3 (0.3)	Loss 2.80 (2.80)	Cls Loss 0.07 (0.07)	Self Training Loss 0.04 (0.04)	supconloss Loss 2.69 (2.69)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 84.4 (84.4)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 92 | Global 92 | warmup=OFF]
+  Pseudo label ratio:    96.22%
+  Pseudo label accuracy: 84.90%
+  Dynamic threshold:     [0.7483, 0.8609] mean=0.8233
+  Cls loss:              0.1737
+  Self-training loss:    0.1221
+  Supcon loss:           2.9943  
+  Total loss:            3.2900
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 82.703 Acc@5 99.824
+Epoch: [93][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 2.89 (2.89)	Cls Loss 0.04 (0.04)	Self Training Loss 0.13 (0.13)	supconloss Loss 2.72 (2.72)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 93 | Global 93 | warmup=OFF]
+  Pseudo label ratio:    96.78%
+  Pseudo label accuracy: 83.47%
+  Dynamic threshold:     [0.7966, 0.9203] mean=0.8878
+  Cls loss:              0.1559
+  Self-training loss:    0.1177
+  Supcon loss:           2.9650  
+  Total loss:            3.2386
+
+ * Acc@1 88.889 Acc@5 100.000
+ * Acc@1 81.686 Acc@5 99.912
+Epoch: [94][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.10 (3.10)	Cls Loss 0.02 (0.02)	Self Training Loss 0.19 (0.19)	supconloss Loss 2.88 (2.88)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 80.6 (80.6)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 94 | Global 94 | warmup=OFF]
+  Pseudo label ratio:    96.44%
+  Pseudo label accuracy: 83.60%
+  Dynamic threshold:     [0.7719, 0.9203] mean=0.8674
+  Cls loss:              0.1640
+  Self-training loss:    0.1253
+  Supcon loss:           3.0017  
+  Total loss:            3.2910
+
+ * Acc@1 92.593 Acc@5 100.000
+ * Acc@1 82.540 Acc@5 99.900
+Epoch: [95][  0/100]	Time 0.43 (0.43)	Data 0.3 (0.3)	Loss 3.90 (3.90)	Cls Loss 0.22 (0.22)	Self Training Loss 0.40 (0.40)	supconloss Loss 3.28 (3.28)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 71.0 (71.0)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 95 | Global 95 | warmup=OFF]
+  Pseudo label ratio:    96.66%
+  Pseudo label accuracy: 85.52%
+  Dynamic threshold:     [0.8050, 0.8906] mean=0.8527
+  Cls loss:              0.1713
+  Self-training loss:    0.1310
+  Supcon loss:           2.9890  
+  Total loss:            3.2912
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.663 Acc@5 99.987
+Epoch: [96][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.59 (3.59)	Cls Loss 0.16 (0.16)	Self Training Loss 0.30 (0.30)	supconloss Loss 3.13 (3.13)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 71.9 (71.9)	Pseudo Label Ratio 100.0 (100.0)
+
+  [Epoch 96 | Global 96 | warmup=OFF]
+  Pseudo label ratio:    96.69%
+  Pseudo label accuracy: 84.42%
+  Dynamic threshold:     [0.8578, 0.9203] mean=0.8887
+  Cls loss:              0.1624
+  Self-training loss:    0.1183
+  Supcon loss:           2.9370  
+  Total loss:            3.2177
+
+ * Acc@1 96.296 Acc@5 100.000
+ * Acc@1 83.093 Acc@5 99.849
+Epoch: [97][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.37 (3.37)	Cls Loss 0.18 (0.18)	Self Training Loss 0.12 (0.12)	supconloss Loss 3.08 (3.08)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.7 (96.7)	Pseudo Label Ratio 93.8 (93.8)
+
+  [Epoch 97 | Global 97 | warmup=OFF]
+  Pseudo label ratio:    96.78%
+  Pseudo label accuracy: 85.66%
+  Dynamic threshold:     [0.8326, 0.9203] mean=0.8861
+  Cls loss:              0.1671
+  Self-training loss:    0.1224
+  Supcon loss:           2.9514  
+  Total loss:            3.2408
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 83.984 Acc@5 99.786
+Epoch: [98][  0/100]	Time 0.45 (0.45)	Data 0.3 (0.3)	Loss 2.72 (2.72)	Cls Loss 0.10 (0.10)	Self Training Loss 0.06 (0.06)	supconloss Loss 2.56 (2.56)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 83.9 (83.9)	Pseudo Label Ratio 96.9 (96.9)
+
+  [Epoch 98 | Global 98 | warmup=OFF]
+  Pseudo label ratio:    95.78%
+  Pseudo label accuracy: 88.84%
+  Dynamic threshold:     [0.8350, 0.9203] mean=0.8907
+  Cls loss:              0.1639
+  Self-training loss:    0.1075
+  Supcon loss:           2.9608  
+  Total loss:            3.2322
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 87.213 Acc@5 99.937
+Epoch: [99][  0/100]	Time 0.44 (0.44)	Data 0.3 (0.3)	Loss 3.38 (3.38)	Cls Loss 0.22 (0.22)	Self Training Loss 0.14 (0.14)	supconloss Loss 3.03 (3.03)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 96.6 (96.6)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 99 | Global 99 | warmup=OFF]
+  Pseudo label ratio:    96.41%
+  Pseudo label accuracy: 87.33%
+  Dynamic threshold:     [0.7349, 0.8906] mean=0.8513
+  Cls loss:              0.1542
+  Self-training loss:    0.1069
+  Supcon loss:           2.9187  
+  Total loss:            3.1798
+
+ * Acc@1 100.000 Acc@5 100.000
+ * Acc@1 84.525 Acc@5 99.912
+best_acc_val = 100.0
+best acc test 84.524557
+best acc per:  65.29175 98.18913 60.56338 99.29578 98.893364 47.44186 99.59759 98.6014 99.8994
+best f1:  80.06855047605046
+best f1 per:  78.05171377029465 84.31965442764579 75.06234413965088 86.50306748466258 98.94313034725717 64.25196850393701 96.91629955947137 38.73626373626374 97.83251231527093
+best recall:  85.30818237336415
+best precision:  84.3383967705846
