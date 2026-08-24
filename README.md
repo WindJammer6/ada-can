@@ -66,12 +66,3 @@ nohup python scripts/run_stage1.py > stage1.out 2>&1 &
 ```
 
 Runs are resumable — re-invoking a runner skips completed rows and retries failed ones.
-
-`exp3_curricula` varies the strategy between acquisition rounds (`rand_then_clue`,
-`clue_then_rand`) against fixed-strategy controls, via `--round-strategies`. It is not part of
-the stage-1 chain and is already complete; re-invoking it skips all 40 runs.
-
-## Acknowledgment
-
-The code is based on [TLlib](https://github.com/thuml/Transfer-Learning-Library) and the CAN
-reference implementation in `original_can/`.
