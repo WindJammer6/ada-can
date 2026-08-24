@@ -66,3 +66,8 @@ nohup python scripts/run_stage1.py > stage1.out 2>&1 &
 ```
 
 Runs are resumable — re-invoking a runner skips completed rows and retries failed ones.
+
+## Note to self
+To improve generalisability:
+- need test on other datasets (other than wafer map datasets) to see if the model readiness controller is generalisable
+- need try on other DA methods other than CAN algorithm oso to test generalisability
