@@ -1,0 +1,456 @@
+Namespace(data='wm', num_samples_per_class=1, train_resizing='default', val_resizing='default', auto_augment='rand-m10-n2-mstd2', arch='resnet34', width=2048, bottleneck_dim=512, no_pool=False, pretrained_backbone=None, finetune=False, trade_off_cls_strong=0.1, eta=1, threshold=0.95, batch_size=32, lr=0.001, lr_scheduler='exp', lr_gamma=0.0002, lr_decay=0.75, wd=0.005, workers=4, epochs=100, iters_per_epoch=100, print_freq=100, seed=42, phase='train', split_seed=3, data_root='/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v4/data', log_root='/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v4/experiments/exp5_branching/runs/reverse/entropy_ep20/seed3', direction='reverse', budget=9, num_rounds=0, adapt_epochs=20, warmup_epochs=5, softmax_t=1.0, sampling_strategy='clue', ldm='auto', ldm_delta=0.8, lamda_selection='herding', lamda_gamma=0.0, diana_k_feat=32, diana_conf_thred=0.95, diana_beta=0.5, diana_gmm_iters=20, diana_gmm_tol=0.1, log_readiness='off', readiness_eval_size=2000, round_trigger='fixed', trigger_thr=0.6, trigger_ema_beta=0.7, trigger_deadlines='25,50', save_checkpoints_at='', resume_from='/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v4/experiments/exp4_readiness_traj/runs/reverse/seed3/checkpoints/ckpt_ep020.pth', branch_strategy='entropy', post_branch_epochs=20, select_pool_cap=20000, purity_per_class=150, purity_k=20, round_strategies='')
+/home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v4/ada_can/train.py:85: UserWarning: You have chosen to seed training. This will turn on the CUDNN deterministic setting, which can slow down your training considerably! You may see unexpected behavior when restarting from checkpoints.
+  warnings.warn('You have chosen to seed training. '
+
+labeled_train_transform:   MultipleApply(
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    RandAugment(n=2, ops=
+	AugmentOp(name=AutoContrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Equalize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Invert, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Rotate, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Posterize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Solarize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=SolarizeAdd, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Color, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Contrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Brightness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Sharpness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearX, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearY, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateXRel, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateYRel, p=0.5, m=5, mstd=1.0))
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+)
+unlabeled_train_transform: MultipleApply(
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+    Compose(
+    RandomHorizontalFlip(p=0.5)
+    RandAugment(n=2, ops=
+	AugmentOp(name=AutoContrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Equalize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Invert, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Rotate, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Posterize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Solarize, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=SolarizeAdd, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Color, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Contrast, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Brightness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=Sharpness, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearX, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=ShearY, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateXRel, p=0.5, m=5, mstd=1.0)
+	AugmentOp(name=TranslateYRel, p=0.5, m=5, mstd=1.0))
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+)
+val_transform:             Compose(
+    ToTensor()
+    Normalize(mean=[0.5], std=[0.5])
+)
+
+============================================================
+DATASET SUMMARY
+============================================================
+  Number of classes:              9
+  Source samples:                 8015
+  Target — initial labeled:       9 (1 per class x 9 classes)
+  Target — val:                   27
+  Target — unlabeled pool:        172914
+  Target — test:                  172914
+  Total target samples:           172950
+
+  Acquisition budget:             9 total (0 rounds x 9 per round)
+  Max total labeled (end):        18 (9 initial + 9 acquired)
+============================================================
+
+Epoch budget:  100 total
+  Warm-up:     5 epochs  (9 initial labeled samples)
+  CLUE rounds: none
+  Remaining:   0 epochs
+
+[BRANCH] resumed /home/jetwei/Documents/SSDAWaferMap-CAN/ADACAN-v4/experiments/exp4_readiness_traj/runs/reverse/seed3/checkpoints/ckpt_ep020.pth at epoch 20 | strategy=entropy | post_branch_epochs=20
+[BRANCH] selection pool capped to 20000 of 172914 candidates
+[ADACAN] round 0 selected: [48158, 82224, 150688, 158813, 164625, 168265, 171075, 171451, 172007]
+  Cumulative selected dist:  {8: 9}
+  Test samples after excluding CLUE-selected: 172905 / 172914 (removed 9)
+Epoch: [0][  0/100]	Time 0.85 (0.85)	Data 0.1 (0.1)	Loss 5.62 (5.62)	Cls Loss 1.46 (1.46)	Self Training Loss 0.43 (0.43)	supconloss Loss 3.73 (3.73)	Cls Acc 61.1 (61.1)	Pseudo Label Acc 25.0 (25.0)	Pseudo Label Ratio 62.5 (62.5)
+
+  [Epoch 0 | Global 20 | warmup=OFF]
+  Pseudo label ratio:    68.22%
+  Pseudo label accuracy: 47.50%
+  Pseudo label macro-F1: 26.87%
+  Pseudo label F1 per:   23.2 3.4 7.8 66.5 31.2 6.7 1.9 40.0 61.2
+  Dynamic threshold:     [0.6500, 0.7719] mean=0.6788
+  Cls loss:              0.2334
+  Self-training loss:    0.4204
+  Supcon loss:           3.7796  
+  Total loss:            4.4333
+
+ * Acc@1 51.852 Acc@5 85.185
+ * Acc@1 50.675 Acc@5 82.975
+[Branch Epoch 1/20] Val: 51.85 | Test: 50.67 | TestF1: 27.21 | Global Epoch: 21
+Epoch: [1][  0/100]	Time 0.66 (0.66)	Data 0.4 (0.4)	Loss 4.80 (4.80)	Cls Loss 0.09 (0.09)	Self Training Loss 0.55 (0.55)	supconloss Loss 4.16 (4.16)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 60.0 (60.0)	Pseudo Label Ratio 78.1 (78.1)
+
+  [Epoch 1 | Global 21 | warmup=OFF]
+  Pseudo label ratio:    75.06%
+  Pseudo label accuracy: 59.08%
+  Pseudo label macro-F1: 37.80%
+  Pseudo label F1 per:   23.2 0.0 8.0 87.8 39.1 8.6 0.6 100.0 72.8
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.6824
+  Cls loss:              0.1519
+  Self-training loss:    0.3396
+  Supcon loss:           3.6443  
+  Total loss:            4.1358
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 62.963 Acc@5 88.889
+ * Acc@1 55.894 Acc@5 85.860
+[Branch Epoch 2/20] Val: 62.96 | Test: 55.89 | TestF1: 29.26 | Global Epoch: 22
+Epoch: [2][  0/100]	Time 0.71 (0.71)	Data 0.4 (0.4)	Loss 3.60 (3.60)	Cls Loss 0.11 (0.11)	Self Training Loss 0.23 (0.23)	supconloss Loss 3.26 (3.26)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 66.7 (66.7)	Pseudo Label Ratio 65.6 (65.6)
+
+  [Epoch 2 | Global 22 | warmup=OFF]
+  Pseudo label ratio:    78.19%
+  Pseudo label accuracy: 61.11%
+  Pseudo label macro-F1: 35.11%
+  Pseudo label F1 per:   38.5 4.0 4.7 90.9 30.5 6.4 0.0 66.7 74.4
+  Dynamic threshold:     [0.6500, 0.7125] mean=0.6605
+  Cls loss:              0.1290
+  Self-training loss:    0.3143
+  Supcon loss:           3.5689  
+  Total loss:            4.0123
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 88.889
+ * Acc@1 64.568 Acc@5 92.975
+[Branch Epoch 3/20] Val: 55.56 | Test: 64.57 | TestF1: 30.08 | Global Epoch: 23
+Epoch: [3][  0/100]	Time 0.71 (0.71)	Data 0.4 (0.4)	Loss 3.32 (3.32)	Cls Loss 0.09 (0.09)	Self Training Loss 0.17 (0.17)	supconloss Loss 3.06 (3.06)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 64.0 (64.0)	Pseudo Label Ratio 78.1 (78.1)
+
+  [Epoch 3 | Global 23 | warmup=OFF]
+  Pseudo label ratio:    78.94%
+  Pseudo label accuracy: 63.14%
+  Pseudo label macro-F1: 33.79%
+  Pseudo label F1 per:   28.8 3.2 4.9 90.3 26.7 4.7 2.2 66.7 76.6
+  Dynamic threshold:     [0.6500, 0.8313] mean=0.6953
+  Cls loss:              0.1203
+  Self-training loss:    0.3113
+  Supcon loss:           3.5191  
+  Total loss:            3.9507
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 59.259 Acc@5 85.185
+ * Acc@1 56.761 Acc@5 94.557
+[Branch Epoch 4/20] Val: 59.26 | Test: 56.76 | TestF1: 27.95 | Global Epoch: 24
+Epoch: [4][  0/100]	Time 0.88 (0.88)	Data 0.5 (0.5)	Loss 4.01 (4.01)	Cls Loss 0.15 (0.15)	Self Training Loss 0.33 (0.33)	supconloss Loss 3.53 (3.53)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 70.8 (70.8)	Pseudo Label Ratio 75.0 (75.0)
+
+  [Epoch 4 | Global 24 | warmup=OFF]
+  Pseudo label ratio:    80.91%
+  Pseudo label accuracy: 60.99%
+  Pseudo label macro-F1: 27.33%
+  Pseudo label F1 per:   25.1 5.3 12.5 90.7 25.5 11.8 0.9 0.0 74.2
+  Dynamic threshold:     [0.6500, 0.7422] mean=0.6701
+  Cls loss:              0.1263
+  Self-training loss:    0.2763
+  Supcon loss:           3.4720  
+  Total loss:            3.8746
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 44.444 Acc@5 85.185
+ * Acc@1 60.905 Acc@5 96.510
+[Branch Epoch 5/20] Val: 44.44 | Test: 60.90 | TestF1: 27.91 | Global Epoch: 25
+Epoch: [5][  0/100]	Time 1.28 (1.28)	Data 1.0 (1.0)	Loss 3.44 (3.44)	Cls Loss 0.07 (0.07)	Self Training Loss 0.17 (0.17)	supconloss Loss 3.20 (3.20)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.2 (69.2)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 5 | Global 25 | warmup=OFF]
+  Pseudo label ratio:    79.56%
+  Pseudo label accuracy: 70.03%
+  Pseudo label macro-F1: 36.09%
+  Pseudo label F1 per:   32.6 4.5 9.8 92.4 28.6 7.0 1.5 66.7 81.7
+  Dynamic threshold:     [0.6500, 0.6828] mean=0.6568
+  Cls loss:              0.1122
+  Self-training loss:    0.2649
+  Supcon loss:           3.4140  
+  Total loss:            3.7911
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 85.185
+ * Acc@1 63.919 Acc@5 96.932
+[Branch Epoch 6/20] Val: 55.56 | Test: 63.92 | TestF1: 31.78 | Global Epoch: 26
+Epoch: [6][  0/100]	Time 0.82 (0.82)	Data 0.5 (0.5)	Loss 4.51 (4.51)	Cls Loss 0.20 (0.20)	Self Training Loss 0.48 (0.48)	supconloss Loss 3.83 (3.83)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 73.1 (73.1)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 6 | Global 26 | warmup=OFF]
+  Pseudo label ratio:    81.69%
+  Pseudo label accuracy: 67.71%
+  Pseudo label macro-F1: 31.39%
+  Pseudo label F1 per:   41.2 0.0 4.6 91.0 11.8 4.0 0.0 50.0 80.1
+  Dynamic threshold:     [0.6500, 0.7125] mean=0.6570
+  Cls loss:              0.1167
+  Self-training loss:    0.2675
+  Supcon loss:           3.4130  
+  Total loss:            3.7972
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 48.148 Acc@5 77.778
+ * Acc@1 57.969 Acc@5 95.851
+[Branch Epoch 7/20] Val: 48.15 | Test: 57.97 | TestF1: 30.42 | Global Epoch: 27
+Epoch: [7][  0/100]	Time 0.73 (0.73)	Data 0.4 (0.4)	Loss 4.41 (4.41)	Cls Loss 0.11 (0.11)	Self Training Loss 0.32 (0.32)	supconloss Loss 3.99 (3.99)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 52.0 (52.0)	Pseudo Label Ratio 78.1 (78.1)
+
+  [Epoch 7 | Global 27 | warmup=OFF]
+  Pseudo label ratio:    81.91%
+  Pseudo label accuracy: 67.04%
+  Pseudo label macro-F1: 31.76%
+  Pseudo label F1 per:   24.8 0.0 2.4 91.5 12.9 7.0 0.6 66.7 79.8
+  Dynamic threshold:     [0.6500, 0.6500] mean=0.6500
+  Cls loss:              0.1204
+  Self-training loss:    0.2569
+  Supcon loss:           3.4431  
+  Total loss:            3.8203
+
+ * Acc@1 51.852 Acc@5 81.481
+ * Acc@1 68.053 Acc@5 96.208
+[Branch Epoch 8/20] Val: 51.85 | Test: 68.05 | TestF1: 31.64 | Global Epoch: 28
+Epoch: [8][  0/100]	Time 0.76 (0.76)	Data 0.4 (0.4)	Loss 4.49 (4.49)	Cls Loss 0.13 (0.13)	Self Training Loss 0.60 (0.60)	supconloss Loss 3.75 (3.75)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 62.1 (62.1)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 8 | Global 28 | warmup=OFF]
+  Pseudo label ratio:    82.22%
+  Pseudo label accuracy: 65.56%
+  Pseudo label macro-F1: 31.41%
+  Pseudo label F1 per:   18.6 1.7 0.0 92.4 17.3 33.9 0.0 40.0 78.8
+  Dynamic threshold:     [0.6500, 0.9203] mean=0.7251
+  Cls loss:              0.1114
+  Self-training loss:    0.2387
+  Supcon loss:           3.3551  
+  Total loss:            3.7052
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 48.148 Acc@5 81.481
+ * Acc@1 64.805 Acc@5 96.278
+[Branch Epoch 9/20] Val: 48.15 | Test: 64.80 | TestF1: 33.07 | Global Epoch: 29
+Epoch: [9][  0/100]	Time 0.80 (0.80)	Data 0.4 (0.4)	Loss 4.73 (4.73)	Cls Loss 0.18 (0.18)	Self Training Loss 0.43 (0.43)	supconloss Loss 4.11 (4.11)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 51.9 (51.9)	Pseudo Label Ratio 84.4 (84.4)
+
+  [Epoch 9 | Global 29 | warmup=OFF]
+  Pseudo label ratio:    82.34%
+  Pseudo label accuracy: 67.63%
+  Pseudo label macro-F1: 30.88%
+  Pseudo label F1 per:   22.9 3.6 2.3 93.5 17.4 7.6 0.0 50.0 80.6
+  Dynamic threshold:     [0.6500, 0.8609] mean=0.6952
+  Cls loss:              0.1058
+  Self-training loss:    0.2491
+  Supcon loss:           3.3835  
+  Total loss:            3.7384
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 77.778
+ * Acc@1 58.951 Acc@5 96.958
+[Branch Epoch 10/20] Val: 55.56 | Test: 58.95 | TestF1: 28.90 | Global Epoch: 30
+Epoch: [10][  0/100]	Time 1.17 (1.17)	Data 0.9 (0.9)	Loss 3.23 (3.23)	Cls Loss 0.14 (0.14)	Self Training Loss 0.17 (0.17)	supconloss Loss 2.92 (2.92)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 58.6 (58.6)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 10 | Global 30 | warmup=OFF]
+  Pseudo label ratio:    83.59%
+  Pseudo label accuracy: 66.43%
+  Pseudo label macro-F1: 26.13%
+  Pseudo label F1 per:   30.1 0.0 11.2 89.7 16.7 7.0 1.1 0.0 79.3
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.6963
+  Cls loss:              0.0874
+  Self-training loss:    0.2521
+  Supcon loss:           3.2728  
+  Total loss:            3.6124
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 51.852 Acc@5 77.778
+ * Acc@1 66.268 Acc@5 96.560
+[Branch Epoch 11/20] Val: 51.85 | Test: 66.27 | TestF1: 26.85 | Global Epoch: 31
+Epoch: [11][  0/100]	Time 0.63 (0.63)	Data 0.4 (0.4)	Loss 4.54 (4.54)	Cls Loss 0.09 (0.09)	Self Training Loss 0.47 (0.47)	supconloss Loss 3.98 (3.98)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 67.9 (67.9)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 11 | Global 31 | warmup=OFF]
+  Pseudo label ratio:    85.31%
+  Pseudo label accuracy: 71.83%
+  Pseudo label macro-F1: 36.48%
+  Pseudo label F1 per:   36.9 0.0 11.9 91.2 22.2 10.5 0.0 72.7 82.9
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.6857
+  Cls loss:              0.0952
+  Self-training loss:    0.2263
+  Supcon loss:           3.2745  
+  Total loss:            3.5960
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 88.889
+ * Acc@1 62.187 Acc@5 97.606
+[Branch Epoch 12/20] Val: 55.56 | Test: 62.19 | TestF1: 27.54 | Global Epoch: 32
+Epoch: [12][  0/100]	Time 0.75 (0.75)	Data 0.4 (0.4)	Loss 4.03 (4.03)	Cls Loss 0.08 (0.08)	Self Training Loss 0.32 (0.32)	supconloss Loss 3.62 (3.62)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 55.6 (55.6)	Pseudo Label Ratio 84.4 (84.4)
+
+  [Epoch 12 | Global 32 | warmup=OFF]
+  Pseudo label ratio:    82.25%
+  Pseudo label accuracy: 65.77%
+  Pseudo label macro-F1: 30.62%
+  Pseudo label F1 per:   26.0 0.0 0.0 91.9 13.1 4.9 0.0 61.5 78.2
+  Dynamic threshold:     [0.6500, 0.8016] mean=0.6885
+  Cls loss:              0.1151
+  Self-training loss:    0.2315
+  Supcon loss:           3.3713  
+  Total loss:            3.7179
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 51.852 Acc@5 88.889
+ * Acc@1 62.143 Acc@5 97.630
+[Branch Epoch 13/20] Val: 51.85 | Test: 62.14 | TestF1: 29.68 | Global Epoch: 33
+Epoch: [13][  0/100]	Time 0.74 (0.74)	Data 0.4 (0.4)	Loss 3.33 (3.33)	Cls Loss 0.06 (0.06)	Self Training Loss 0.22 (0.22)	supconloss Loss 3.06 (3.06)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.0 (69.0)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 13 | Global 33 | warmup=OFF]
+  Pseudo label ratio:    83.56%
+  Pseudo label accuracy: 66.08%
+  Pseudo label macro-F1: 35.06%
+  Pseudo label F1 per:   21.5 7.8 5.1 92.5 17.7 5.9 0.6 85.7 78.6
+  Dynamic threshold:     [0.6500, 0.9203] mean=0.7296
+  Cls loss:              0.0929
+  Self-training loss:    0.2514
+  Supcon loss:           3.3008  
+  Total loss:            3.6451
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 48.148 Acc@5 81.481
+ * Acc@1 64.031 Acc@5 97.162
+[Branch Epoch 14/20] Val: 48.15 | Test: 64.03 | TestF1: 32.81 | Global Epoch: 34
+Epoch: [14][  0/100]	Time 0.78 (0.78)	Data 0.5 (0.5)	Loss 3.02 (3.02)	Cls Loss 0.07 (0.07)	Self Training Loss 0.11 (0.11)	supconloss Loss 2.85 (2.85)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 67.9 (67.9)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 14 | Global 34 | warmup=OFF]
+  Pseudo label ratio:    84.59%
+  Pseudo label accuracy: 66.27%
+  Pseudo label macro-F1: 35.06%
+  Pseudo label F1 per:   37.0 0.0 0.0 89.4 15.8 7.7 0.9 85.7 79.0
+  Dynamic threshold:     [0.6500, 0.8313] mean=0.6955
+  Cls loss:              0.0991
+  Self-training loss:    0.2343
+  Supcon loss:           3.2546  
+  Total loss:            3.5880
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 59.259 Acc@5 88.889
+ * Acc@1 64.649 Acc@5 97.475
+[Branch Epoch 15/20] Val: 59.26 | Test: 64.65 | TestF1: 33.90 | Global Epoch: 35
+Epoch: [15][  0/100]	Time 1.39 (1.39)	Data 1.0 (1.0)	Loss 4.50 (4.50)	Cls Loss 0.21 (0.21)	Self Training Loss 0.35 (0.35)	supconloss Loss 3.95 (3.95)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 65.4 (65.4)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 15 | Global 35 | warmup=OFF]
+  Pseudo label ratio:    84.81%
+  Pseudo label accuracy: 69.71%
+  Pseudo label macro-F1: 31.13%
+  Pseudo label F1 per:   23.2 0.0 7.2 91.1 0.0 15.8 1.2 60.0 81.6
+  Dynamic threshold:     [0.6500, 0.8906] mean=0.7241
+  Cls loss:              0.0802
+  Self-training loss:    0.2267
+  Supcon loss:           3.2522  
+  Total loss:            3.5591
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 44.444 Acc@5 85.185
+ * Acc@1 76.616 Acc@5 97.538
+[Branch Epoch 16/20] Val: 44.44 | Test: 76.62 | TestF1: 32.25 | Global Epoch: 36
+Epoch: [16][  0/100]	Time 0.65 (0.65)	Data 0.4 (0.4)	Loss 4.21 (4.21)	Cls Loss 0.22 (0.22)	Self Training Loss 0.21 (0.21)	supconloss Loss 3.78 (3.78)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 72.4 (72.4)	Pseudo Label Ratio 90.6 (90.6)
+
+  [Epoch 16 | Global 36 | warmup=OFF]
+  Pseudo label ratio:    84.91%
+  Pseudo label accuracy: 71.26%
+  Pseudo label macro-F1: 33.83%
+  Pseudo label F1 per:   31.3 0.0 8.2 91.9 5.1 5.6 0.0 80.0 82.3
+  Dynamic threshold:     [0.6500, 0.8906] mean=0.7108
+  Cls loss:              0.0910
+  Self-training loss:    0.2224
+  Supcon loss:           3.2165  
+  Total loss:            3.5299
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 88.889
+ * Acc@1 68.242 Acc@5 96.359
+[Branch Epoch 17/20] Val: 55.56 | Test: 68.24 | TestF1: 31.96 | Global Epoch: 37
+Epoch: [17][  0/100]	Time 0.53 (0.53)	Data 0.4 (0.4)	Loss 3.32 (3.32)	Cls Loss 0.04 (0.04)	Self Training Loss 0.21 (0.21)	supconloss Loss 3.07 (3.07)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 75.0 (75.0)	Pseudo Label Ratio 87.5 (87.5)
+
+  [Epoch 17 | Global 37 | warmup=OFF]
+  Pseudo label ratio:    83.78%
+  Pseudo label accuracy: 71.88%
+  Pseudo label macro-F1: 36.38%
+  Pseudo label F1 per:   31.2 0.0 3.8 90.5 20.0 5.0 1.6 92.3 82.9
+  Dynamic threshold:     [0.6500, 0.6531] mean=0.6503
+  Cls loss:              0.1034
+  Self-training loss:    0.2241
+  Supcon loss:           3.2387  
+  Total loss:            3.5662
+
+ * Acc@1 48.148 Acc@5 81.481
+ * Acc@1 67.058 Acc@5 96.997
+[Branch Epoch 18/20] Val: 48.15 | Test: 67.06 | TestF1: 31.01 | Global Epoch: 38
+Epoch: [18][  0/100]	Time 0.68 (0.68)	Data 0.4 (0.4)	Loss 3.37 (3.37)	Cls Loss 0.20 (0.20)	Self Training Loss 0.06 (0.06)	supconloss Loss 3.11 (3.11)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 81.5 (81.5)	Pseudo Label Ratio 84.4 (84.4)
+
+  [Epoch 18 | Global 38 | warmup=OFF]
+  Pseudo label ratio:    84.22%
+  Pseudo label accuracy: 71.47%
+  Pseudo label macro-F1: 35.23%
+  Pseudo label F1 per:   47.9 0.0 0.0 89.1 20.6 4.2 1.2 71.4 82.7
+  Dynamic threshold:     [0.6500, 0.7719] mean=0.6749
+  Cls loss:              0.0860
+  Self-training loss:    0.2215
+  Supcon loss:           3.1618  
+  Total loss:            3.4692
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 51.852 Acc@5 81.481
+ * Acc@1 71.949 Acc@5 96.717
+[Branch Epoch 19/20] Val: 51.85 | Test: 71.95 | TestF1: 32.54 | Global Epoch: 39
+Epoch: [19][  0/100]	Time 0.91 (0.91)	Data 0.6 (0.6)	Loss 4.82 (4.82)	Cls Loss 0.30 (0.30)	Self Training Loss 0.52 (0.52)	supconloss Loss 4.01 (4.01)	Cls Acc 100.0 (100.0)	Pseudo Label Acc 69.2 (69.2)	Pseudo Label Ratio 81.2 (81.2)
+
+  [Epoch 19 | Global 39 | warmup=OFF]
+  Pseudo label ratio:    84.59%
+  Pseudo label accuracy: 74.07%
+  Pseudo label macro-F1: 35.29%
+  Pseudo label F1 per:   46.9 0.0 9.1 95.1 8.1 7.1 0.0 66.7 84.7
+  Dynamic threshold:     [0.6500, 0.9203] mean=0.7334
+  Cls loss:              0.0842
+  Self-training loss:    0.2143
+  Supcon loss:           3.1538  
+  Total loss:            3.4522
+
+/home/jetwei/miniconda3/envs/swi/lib/python3.11/site-packages/sklearn/metrics/_classification.py:1833: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, f"{metric.capitalize()} is", result.shape[0])
+ * Acc@1 55.556 Acc@5 74.074
+ * Acc@1 75.238 Acc@5 95.264
+[Branch Epoch 20/20] Val: 55.56 | Test: 75.24 | TestF1: 35.03 | Global Epoch: 40
+
+============================================================
+FINAL RESULTS (branch)
+============================================================
+best_acc_val = 63.0
+best acc test (Phase 3): 55.8943
+best acc per class:      [66.22378    7.0780396  7.945998  79.66102   20.2842    86.310905
+  9.2514715 89.655174  56.934704 ]
+best f1:                 29.2563
+best f1 per:  18.171351818094596 2.180598266703942 9.130193905817174 87.84546127984501 26.107226107226104 6.535488404778636 1.1829228949349393 41.269841269841265 70.88342475413505
+best recall:             47.0384
+best precision:          31.3099
