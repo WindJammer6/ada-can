@@ -71,3 +71,13 @@ Runs are resumable — re-invoking a runner skips completed rows and retries fai
 To improve generalisability:
 - need test on other datasets (other than wafer map datasets) to see if the model readiness controller is generalisable
 - need try on other DA methods other than CAN algorithm oso to test generalisability
+
+- Also try out PAD (from this paper: "[need find paper source for this]") and SND (from this paper: "[need find paper source for this]") as controllers full runs, and test AWUS (from this paper: "Active learning via adaptive weighted uncertainty sampling applied to additive manufacturing") and MSO (from this paper: "[need find paper source for this]") on their spearman correlation
+
+- Need continue running the experiments for these:
+*1*
+Do rand -> coreset rand->entropy
+
+- To see if supports the model dependent and model independent distinction
+
+- And do also coreset-> entropy and entropy->coreset to see if supports the uncertainty-diversity/diversity-uncertainty idea
