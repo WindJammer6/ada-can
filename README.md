@@ -2,7 +2,9 @@
 
 Active domain adaptation on wafer maps with a CAN backbone, studying **when** a learner is
 ready for model-dependent sample acquisition. Transfers run in both directions between
-WM-811K and MixedWM38.
+WM-811K and MixedWM38
+
+Refer to the CAN paper here: https://ieeexplore.ieee.org/document/10904900/
 
 ## 1. Requirements
 
